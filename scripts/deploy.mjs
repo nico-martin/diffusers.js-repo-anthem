@@ -31,7 +31,11 @@ function updateReadme(path) {
     title: "Repo Anthem",
     sdk: "static",
     app_file: "index.html",
-    custom_headers: "\n  cross-origin-opener-policy: same-origin\n  cross-origin-embedder-policy: credentialless",
+    // The Hub embeds the static app from a different origin under COEP.
+    custom_headers: `
+  cross-origin-opener-policy: same-origin
+  cross-origin-embedder-policy: credentialless
+  cross-origin-resource-policy: cross-origin`,
   })) {
     const field = new RegExp(`^${key}:[^\\n]*(?:\\n[ \\t]+[^\\n]*)*`, "m");
     const entry = `${key}:${value.startsWith("\n") ? "" : " "}${value}`;
