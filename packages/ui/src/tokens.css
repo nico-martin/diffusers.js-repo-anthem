@@ -1,0 +1,181 @@
+:root {
+  color-scheme: dark;
+
+  /* Base surfaces */
+  --bg: #07080B;
+  --bg-dot: #1A1D24;
+  --surface-1: #0E1015;
+  --surface-2: #151821;
+  --surface-3: #1D212C;
+  --border: #262B36;
+  --border-strong: #363C4A;
+  --text: #F4F5F7;
+  --text-muted: #9CA3AF;
+  --text-subtle: #6B7280;
+
+  /* WebAI gradient stops */
+  --neon-pink: #FF4D8D;
+  --neon-violet: #C26BFF;
+  --neon-blue: #4FB3FF;
+  --neon-cream: #F6E3B4;
+  --hf-yellow: #FFD21E;
+
+  --gradient-webai: linear-gradient(
+    90deg,
+    #FF4D8D 0%,
+    #C26BFF 28%,
+    #4FB3FF 55%,
+    #F6E3B4 80%,
+    #FFD21E 100%
+  );
+  --gradient-webai-loop: linear-gradient(
+    90deg,
+    #FF4D8D 0%,
+    #C26BFF 20%,
+    #4FB3FF 40%,
+    #F6E3B4 60%,
+    #FFD21E 80%,
+    #FF4D8D 100%
+  );
+
+  /* Brand & semantic accents */
+  --hf-orange: #FF9D00;
+  --success: #3DDC97;
+  --danger: #FF5C6C;
+  --info: #4FB3FF;
+
+  /* Glow levels */
+  --glow-sm: 0 0 8px rgba(194, 107, 255, 0.10);
+  --glow-md: 0 0 14px rgba(79, 179, 255, 0.12);
+  --glow-lg: 0 0 20px rgba(194, 107, 255, 0.16);
+
+  /* Typography */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-pill: 999px;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-24: 96px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 600ms;
+}
+
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes webai-drift {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+@keyframes webai-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--hf-yellow);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hf-yellow);
+  outline-offset: 2px;
+}
+
+/* Reusable drifting glowing gradient outline */
+.webai-glow-outline {
+  position: relative;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-md);
+  background:
+    linear-gradient(var(--surface-1), var(--surface-1)) padding-box,
+    var(--gradient-webai) border-box;
+  box-shadow: var(--glow-md);
+}
+
+.webai-glow-outline--drift {
+  background:
+    linear-gradient(var(--surface-1), var(--surface-1)) padding-box,
+    conic-gradient(
+      from var(--glow-angle),
+      #FF4D8D,
+      #C26BFF,
+      #4FB3FF,
+      #F6E3B4,
+      #FFD21E,
+      #FF4D8D
+    ) border-box;
+  animation: webai-drift 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webai-glow-outline--drift {
+    animation: none;
+  }
+}

@@ -1,0 +1,266 @@
+.dock {
+  position: relative;
+  background: linear-gradient(110deg, #1b1c2a, #12121c 40%, #16141c);
+  padding-bottom: env(safe-area-inset-bottom);
+  isolation: isolate;
+  min-width: 0;
+}
+.dock::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, #7195f248, #c7b2ff66, #eab3ce5e, #f6be8a29);
+}
+.player {
+  display: grid;
+  margin: auto;
+  max-width: 1240px;
+  grid-template-columns: minmax(170px, 1fr) auto minmax(210px, 2.1fr) auto auto;
+  padding: 14px 24px;
+  gap: 24px;
+  align-items: center;
+}
+.track,
+.skip,
+.details {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+.track img {
+  width: 54px;
+  height: 54px;
+  border-radius: 9px;
+  box-shadow: 0 4px 16px #0006;
+}
+.track span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.track strong,
+.track small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.track strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.track small {
+  font-size: 12px;
+  color: #bdbbcf;
+}
+.track:hover strong,
+.skip:hover {
+  color: #dfd4ff;
+}
+.skip {
+  justify-content: center;
+  width: 32px;
+  height: 38px;
+}
+.details {
+  font-size: 13px;
+  font-weight: 550;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 22px;
+  background: #ffffff0b;
+  border: 1px solid #ffffff19;
+}
+.details:hover {
+  background: #ffffff16;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.playBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #fff, #e1d5ff 65%, #ffc7dd);
+  box-shadow:
+    inset 0 1px white,
+    0 4px 19px #ac87fa42;
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.playBtn:hover:not(:disabled) {
+  background: white;
+}
+
+.playBtn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--surface-2),
+    0 0 0 4px var(--hf-yellow);
+}
+
+.playBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.waveWrap {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  height: 48px;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+  touch-action: none;
+}
+
+.waveWrap:focus-visible {
+  outline: 2px solid var(--hf-yellow);
+  outline-offset: 2px;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.timeline {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.currentTime {
+  color: var(--text);
+}
+
+.rightMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 980px) {
+  .player {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .track img {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 770px) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 12px;
+    padding: 10px 15px 5px;
+  }
+  .timeline {
+    grid-area: 2/1/3/3;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .waveWrap {
+    height: 34px;
+  }
+  .rightMeta {
+    grid-area: 2/3;
+    justify-content: center;
+  }
+  .details {
+    grid-area: 1/3;
+    padding: 7px 9px;
+    gap: 4px;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .track strong {
+    font-size: 14px;
+  }
+  .track small {
+    font-size: 11px;
+  }
+  .track {
+    gap: 8px;
+  }
+  .skip {
+    width: 25px;
+  }
+  .controls {
+    gap: 3px;
+  }
+  .playBtn {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 440px) {
+  .player {
+    gap: 4px 7px;
+    padding-inline: 10px;
+  }
+  .track img {
+    width: 36px;
+    height: 36px;
+  }
+  .track small {
+    font-size: 10px;
+  }
+  .details {
+    padding-inline: 6px;
+  }
+  .track strong {
+    font-size: 13px;
+  }
+}
+
+.muteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.muteBtn:hover {
+  background-color: var(--surface-3);
+  color: var(--text);
+}
+
+.muteBtn:focus-visible {
+  outline: 2px solid var(--hf-yellow);
+  outline-offset: 1px;
+}

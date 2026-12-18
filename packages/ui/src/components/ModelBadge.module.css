@@ -1,0 +1,46 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  max-width: 100%;
+}
+
+.badge:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.badge:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--hf-yellow);
+}
+
+.id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sep {
+  color: var(--text-subtle);
+}
+
+.size {
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.copied {
+  color: var(--success);
+  flex-shrink: 0;
+}

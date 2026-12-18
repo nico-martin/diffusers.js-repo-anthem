@@ -1,0 +1,71 @@
+.models {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.list li {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.list li > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.list li > div:first-child span,
+.list small {
+  margin-left: auto;
+  color: var(--text-muted);
+  font: 500 12px var(--font-mono);
+  white-space: nowrap;
+}
+.list small {
+  white-space: normal;
+}
+.list svg {
+  color: var(--neon-pink);
+  flex-shrink: 0;
+}
+.list li:nth-child(2) svg {
+  color: var(--neon-blue);
+}
+.list li:last-child svg {
+  color: var(--hf-yellow);
+}
+.list li[data-status="done"] svg {
+  color: var(--success);
+}
+.list li[data-status="error"] {
+  border-color: var(--danger);
+}
+.list li[data-status="running"] {
+  border-color: #9c8241;
+}
+.models p {
+  margin: 12px 0 0;
+  text-align: center;
+}
+@media (max-width: 850px) {
+  .list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .list li {
+    padding: 12px;
+  }
+}

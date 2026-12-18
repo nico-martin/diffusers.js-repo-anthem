@@ -1,0 +1,94 @@
+.header {
+  height: 64px;
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.inner {
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  border-radius: var(--r-sm);
+}
+
+.brandLink:hover {
+  color: var(--text);
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.iconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.iconLink:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.right .techPillDesktop {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  font-size: 12px;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 0 16px;
+  }
+
+  .techPillDesktop {
+    display: none;
+  }
+}

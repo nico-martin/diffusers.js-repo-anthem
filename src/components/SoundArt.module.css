@@ -1,0 +1,19 @@
+.wave {
+  flex: 1;
+  min-width: 0;
+  fill: url(#cool);
+}
+.wave:last-child {
+  fill: url(#warm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wave rect {
+    transform-origin: center;
+    animation: bounce 2.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes bounce {
+  to {
+    transform: scaleY(0.65);
+  }
+}

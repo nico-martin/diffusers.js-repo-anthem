@@ -1,0 +1,24 @@
+# Dependencies and local caches
+node_modules/
+.pnpm-store/
+.vite/
+
+# Build and test output
+dist/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

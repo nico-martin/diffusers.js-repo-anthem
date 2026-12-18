@@ -1,0 +1,226 @@
+.imageWrap {
+  container-type:inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: var(--surface-1);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.generatingInner {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.generatingTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.generatingSub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+/* Genre-specific album cover typography overlays (non-brand fonts allowed here per design-spec 11) */
+.overlay {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.alignTop {
+  justify-content: flex-start;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 8, 11, 0.72) 0%,
+    rgba(7, 8, 11, 0.25) 28%,
+    rgba(7, 8, 11, 0) 45%
+  );
+}
+
+.alignBottom {
+  justify-content: flex-end;
+  background: linear-gradient(
+    to top,
+    rgba(7, 8, 11, 0.78) 0%,
+    rgba(7, 8, 11, 0.28) 30%,
+    rgba(7, 8, 11, 0) 48%
+  );
+}
+
+.title {
+  text-wrap:balance;
+  max-width:100%;
+  margin: 0;
+  line-height: 1.08;
+  word-break: break-word;
+}
+
+.repo {
+  max-width:100%;
+  overflow-wrap:anywhere;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* 1. Synthwave: chrome-style italic heavy display */
+.synthwave .title {
+  font-family: "Impact", "Arial Black", var(--font-sans);
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #F4F5F7;
+  text-shadow:
+    0 2px 0 #140726,
+    0 4px 12px rgba(20, 7, 38, 0.9),
+    0 0 18px rgba(255, 77, 141, 0.45);
+}
+
+.synthwave .repo {
+  color: #FF4D8D;
+}
+
+/* 2. Punk: ransom-note cutout badges */
+.punk .title {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: "Arial Black", "Impact", sans-serif;
+  font-size: clamp(16px, 8cqw, 32px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0B0B0F;
+  background-color: #FFD21E;
+  padding: 4px 10px;
+  transform: rotate(-1.5deg);
+  box-shadow: 4px 4px 0 #0B0B0F;
+}
+
+.punk .repo {
+  display: inline-block;
+  align-self: flex-start;
+  background-color: #0B0B0F;
+  color: #FFD21E;
+  padding: 3px 8px;
+  transform: rotate(0.8deg);
+  text-shadow: none;
+}
+
+/* 3. Sea shanty: weathered serif */
+.shanty .title {
+  font-family: "Georgia", "Palatino Linotype", "Times New Roman", serif;
+  font-size: clamp(24px, 3.1vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #F6E3B4;
+  text-shadow: 0 3px 10px rgba(12, 8, 4, 0.92);
+}
+
+.shanty .repo {
+  font-family: "Georgia", serif;
+  color: #E2BE7C;
+}
+
+/* 4. 80s power ballad: dramatic italic serif */
+.ballad .title {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: clamp(25px, 3.2vw, 35px);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  text-shadow: 0 3px 14px rgba(18, 8, 32, 0.95);
+}
+
+.ballad .repo {
+  color: #D7B4FF;
+}
+
+/* 5. Lo-fi: understated monospace */
+.lofi .title {
+  font-family: var(--font-mono);
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #F4F5F7;
+  text-shadow: 0 2px 10px rgba(7, 8, 11, 0.9);
+}
+
+.lofi .repo {
+  color: #A5D8FF;
+}
+
+/* 6. Country: warm slab serif */
+.country .title {
+  font-family: "Rockwell", "Georgia", serif;
+  font-size: clamp(23px, 3vw, 33px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #FBE8C2;
+  text-shadow: 0 3px 10px rgba(24, 12, 4, 0.92);
+}
+
+.country .repo {
+  color: #FF9D00;
+}
+
+/* 7. Eurodance: bold slanted club display */
+.eurodance .title {
+  font-family: "Arial Black", "Impact", var(--font-sans);
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #FFFFFF;
+  text-shadow: 0 3px 12px rgba(5, 16, 40, 0.95);
+}
+
+.eurodance .repo {
+  color: #4FB3FF;
+}
+
+/* 8. Musical theatre: classic marquee serif */
+.theatre .title {
+  font-family: "Didot", "Bodoni MT", "Georgia", serif;
+  font-size: clamp(24px, 3.1vw, 34px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #FFD21E;
+  text-shadow: 0 3px 12px rgba(20, 6, 10, 0.95);
+}
+
+.theatre .repo {
+  font-family: "Georgia", serif;
+  color: #F6E3B4;
+}

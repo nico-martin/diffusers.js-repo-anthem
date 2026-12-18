@@ -1,0 +1,152 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+  transition:
+    min-height var(--dur-base) var(--ease-out),
+    padding var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-slow) var(--ease-out);
+}
+
+.running {
+  border-color: #9c8241;
+}
+
+.done {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-color: var(--border);
+}
+
+.error {
+  border-color: var(--danger);
+}
+
+.cancelled {
+  opacity: 0.72;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--text-subtle);
+}
+
+.iconRunning {
+  color: var(--hf-yellow);
+}
+
+.iconDone {
+  color: var(--success);
+}
+
+.iconError {
+  color: var(--danger);
+}
+
+.iconCancelled {
+  color: var(--text-subtle);
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.done .label {
+  color: var(--text-muted);
+}
+
+.cancelled .label {
+  color: var(--text-muted);
+}
+
+.sublabel {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+}
+
+.errorMsg {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+  min-width: 140px;
+  max-width: 280px;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .right {
+    min-width: 0;
+    max-width: none;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running {
+    animation: none;
+  }
+}
