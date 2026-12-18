@@ -9,9 +9,10 @@ const space = "nico-martin/repo-anthem";
 const url = `https://huggingface.co/spaces/${space}`;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(root, "dist");
-const { values: { "dry-run": dryRun, ssh } } = parseArgs({
-  options: { "dry-run": { type: "boolean" }, ssh: { type: "boolean" } },
+const { values: { "dry-run": dryRun, https, ssh } } = parseArgs({
+  options: { "dry-run": { type: "boolean" }, ssh: { type: "boolean" }, https: { type: "boolean" } },
 });
+if (ssh && https) throw new Error("Choose either --ssh or --https.");
 
 function run(command, args, cwd, statuses = [0]) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit" });
@@ -41,6 +42,8 @@ function updateReadme(path) {
 Repo Anthem turns a public GitHub repository into a song with lyrics and album art.
 Try the examples instantly, or generate your own in a WebGPU browser with LFM3, ACE-Step and Bonsai Image.
 Models download on first use. Generated tracks stay in your browser.
+
+[View the source code and local setup instructions on GitHub](https://github.com/nico-martin/diffusers.js-repo-anthem).
 <!-- repo-anthem:about:end -->`;
   let body = readme.slice(frontmatter?.[0].length ?? 0)
     .replace(/^Check out the configuration reference at https:\/\/huggingface\.co\/docs\/hub\/spaces-config-reference.*$/gm, "")
@@ -57,7 +60,15 @@ const temp = mkdtempSync(join(tmpdir(), "repo-anthem-deploy-"));
 const checkout = join(temp, "space");
 const git = (...args) => run("git", args, checkout);
 try {
-  const remote = ssh ? `git@hf.co:spaces/${space}` : url;
+  const remote = https ? url : `git@hf.co:spaces/${space}`;
+  if (!https) {
+    // Pin the public host key for this process only. Verify rotations against
+    // https://huggingface.co/docs/hub/security-git-ssh before changing it.
+    const hosts = join(temp, "known_hosts");
+    writeFileSync(hosts, "hf.co ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGNYgm/8BnQtYUvEuKYVv0k7zbhdJO7P+EdZMOlMqVVb\n");
+    process.env.GIT_SSH_COMMAND =
+      `ssh -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile='${hosts.replaceAll("'", "'\\''")}'`;
+  }
   run("git", ["clone", "--depth", "1", "--branch", "main", remote, checkout], root);
   git("xet", "install", "--local");
   git("lfs", "track", "*.wasm", "*.mp3", "*.webp", "*.woff2");
