@@ -11,11 +11,10 @@ import {
   ChevronDown,
   Square,
 } from "lucide-react";
-import { Button, Chip, Footer, Input, Notice, StageList, StageRow } from "@webai-demos/ui";
+import { Button, Chip, Input, Notice, StageList, StageRow } from "@webai-demos/ui";
 import {
   GENRES,
   downloadGB,
-  MODELS,
   PRESET_REPOS,
   SONG_LENGTHS,
   VOCAL_LANGUAGES,
@@ -92,7 +91,6 @@ export function App() {
   const [genre, setGenre] = useState<GenreOption>(initial.genre);
   const [vocalLanguage, setVocalLanguage] = useState(initial.vocalLanguage);
   const [lengthSeconds, setLengthSeconds] = useState<SongLength>(initial.lengthSeconds);
-  const lyricist = MODELS.lfm3;
 
   const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
 
@@ -354,16 +352,6 @@ export function App() {
             {!snap.running && <DownloadNotice />}
           </div>
         </main>
-
-        <Footer
-          links={[
-            { label: "Transformers.js", href: "https://github.com/huggingface/transformers.js" },
-            { label: "Diffusers.js", href: "https://github.com/huggingface/diffusers.js" },
-          ]}
-        >
-          WebGPU models: {lyricist.label} ({lyricist.license}), {MODELS.composer.label} (MIT),
-          Bonsai Image (Apache 2.0).
-        </Footer>
       </div>
       <WaveformPlayer
         track={library.current}
