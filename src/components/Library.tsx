@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MODELS, composers, type Precision } from "../lib/constants";
+import { MODELS } from "../lib/constants";
 import {
   AudioLines,
   Copy,
@@ -145,7 +145,6 @@ function download(blob: Blob, name: string) {
 }
 
 interface DialogProps {
-  precision: Precision;
   track: Track;
   playing: boolean;
   onToggle: () => void;
@@ -156,7 +155,6 @@ interface DialogProps {
 }
 
 export function TrackDialog({
-  precision,
   track,
   busy,
   playing,
@@ -323,7 +321,7 @@ export function TrackDialog({
                   </button>
                 )}
                 <small>
-                  New takes use ACE-Step {precision} ({composers[precision].size}). Rewrites also load{" "}
+                  New takes use ACE-Step BF16 ({MODELS.composer.size}). Rewrites also load{" "}
                   {MODELS.lfm3.size} for lyrics. Cached files are reused.
                 </small>
               </div>

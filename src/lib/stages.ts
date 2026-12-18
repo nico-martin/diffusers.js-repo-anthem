@@ -1,13 +1,5 @@
-import {
-  composers,
-  GENRE_STYLES,
-  MODELS,
-  SONG_JSON_SCHEMA,
-  VOCAL_LANGUAGES,
-  type Precision,
-} from "./constants";
+import { GENRE_STYLES, MODELS, SONG_JSON_SCHEMA, VOCAL_LANGUAGES } from "./constants";
 import { extractWaveformPeaks, formatBytes } from "./audio";
-import { prepareMusic } from "./composerCache";
 import type { Track } from "./library";
 import { sampleDominantColor } from "./coverOverlay";
 import { fetchRepoAndReadme, GitHubFetchError, parseRepoInput } from "./github";
@@ -18,7 +10,7 @@ type DisposablePipe = { dispose: () => Promise<void> };
 
 // Module-level pipeline & controller ownership (never stored in React state)
 let llmPipe: (DisposablePipe & Record<string, unknown>) | null = null;
-let aceStepPipe: import("ai-music-js").AceStepWebGpu | null = null;
+type MusicPipeline = import("@huggingface/diffusers").AceStepPipeline;
 type CoverPipeline = import("@huggingface/diffusers").Flux2KleinPipeline;
 let coverPipe: CoverPipeline | null = null;
 
@@ -31,7 +23,7 @@ let streamRafId: number | null = null;
 
 const listeners = new Set<() => void>();
 
-function makeInitialStages(precision: Precision = "INT4"): Record<StageId, StageRecord> {
+function makeInitialStages(): Record<StageId, StageRecord> {
   return {
     readme: {
       id: "readme",
@@ -54,7 +46,7 @@ function makeInitialStages(precision: Precision = "INT4"): Record<StageId, Stage
     song: {
       id: "song",
       label: "Composing",
-      sublabel: composers[precision].id,
+      sublabel: MODELS.composer.id,
       status: "pending",
       progress: null,
       detail: "",
@@ -203,17 +195,6 @@ async function disposeLlm(): Promise<void> {
   }
 }
 
-async function disposeAceStep(): Promise<void> {
-  if (!aceStepPipe) return;
-  const pipe = aceStepPipe;
-  aceStepPipe = null;
-  try {
-    await pipe.dispose();
-  } catch {
-    // Best-effort GPU release
-  }
-}
-
 async function disposeCover(): Promise<void> {
   if (!coverPipe) return;
   const pipe = coverPipe;
@@ -226,7 +207,7 @@ async function disposeCover(): Promise<void> {
 }
 
 export async function disposeAllPipelines(): Promise<void> {
-  await Promise.allSettled([disposeLlm(), disposeAceStep(), disposeCover()]);
+  await Promise.allSettled([disposeLlm(), disposeCover()]);
 }
 
 // Release all GPU resources if the tab is navigated away or closed
@@ -353,7 +334,7 @@ async function runLyricistStage(
   });
 
   // Ensure no other large pipeline is holding GPU memory before loading the LLM
-  await Promise.all([disposeAceStep(), disposeCover()]);
+  await disposeCover();
 
   const transformers = await import("@huggingface/transformers");
   const { pipeline, TextStreamer, InterruptableStoppingCriteria } = transformers;
@@ -496,11 +477,11 @@ async function runComposerStage(
   song: SongSpec,
   options: RunOptions,
   signal: AbortSignal,
-  prepared?: import("@huggingface/diffusers").AceStepPipeline,
+  pipe: MusicPipeline,
 ): Promise<void> {
   assertWebGpu();
   const started = performance.now();
-  const modelId = composers[options.precision].id;
+  const modelId = MODELS.composer.id;
 
   updateState({ activeStage: "song" });
   updateStage("song", {
@@ -518,77 +499,86 @@ async function runComposerStage(
   signal.throwIfAborted();
   const seed = randomSeed();
   const prompt = `${song.tags}, ${song.bpm} BPM, lead vocals`;
-  try {
-    if (options.precision === "BF16") {
-      const { Generator } = await import("@huggingface/diffusers");
-      const pipe = prepared;
-      if (!pipe) throw new Error("ACE-Step BF16 could not load.");
-      signal.throwIfAborted();
-      pipe.enable_model_cpu_offload();
-      const {
-        audios: [audio],
-      } = await pipe({
-        prompt,
-        lyrics: song.lyrics,
-        audio_duration: options.lengthSeconds,
-        vocal_language: options.vocalLanguage,
-        num_inference_steps: 8,
-        generator: new Generator().manual_seed(seed),
-        signal,
-        progress_callback(stage, step, total) {
-          if (signal.aborted) return;
-          const sampling = stage === "denoise" && step !== undefined && total;
-          updateStage("song", {
-            progress: sampling ? step / total : null,
-            detail: sampling ? `Step ${step} of ${total}` : stage.replace(/_/g, " "),
-          });
-        },
+  const { Generator } = await import("@huggingface/diffusers");
+  signal.throwIfAborted();
+  pipe.enable_model_cpu_offload();
+  const {
+    audios: [audio],
+  } = await pipe({
+    prompt,
+    lyrics: song.lyrics,
+    audio_duration: options.lengthSeconds,
+    vocal_language: options.vocalLanguage,
+    num_inference_steps: 8,
+    generator: new Generator().manual_seed(seed),
+    signal,
+    progress_callback(stage, step, total) {
+      if (signal.aborted) return;
+      const sampling = stage === "denoise" && step !== undefined && total;
+      updateStage("song", {
+        progress: sampling ? step / total : null,
+        detail: sampling ? `Step ${step} of ${total}` : stage.replace(/_/g, " "),
       });
-      signal.throwIfAborted();
-      setAudioResult(
-        audio.toBlob(),
-        audio.audio.length / audio.channels / audio.sampling_rate,
-        extractWaveformPeaks(audio.audio, audio.channels),
-        seed,
-      );
-    } else {
-      const { AceStepWebGpu } = await import("ai-music-js");
-      signal.throwIfAborted();
-      aceStepPipe ??= new AceStepWebGpu({
-        onUpdate(event) {
-          if (event.type === "progress") {
-            updateStage("song", { progress: event.progress, detail: event.detail || event.stage });
-          }
-        },
-      });
-      const { wav, channels, audioBuffer } = await aceStepPipe.generate({
-        audioQuality: composers[options.precision].quality,
-        plannerQuality: "turbo",
-        semanticPlanning: false,
-        sampler: "euler",
-        prompt,
-        lyrics: song.lyrics,
-        durationSeconds: options.lengthSeconds,
-        vocalLanguage: options.vocalLanguage,
-        seed,
-        signal,
-      });
-      signal.throwIfAborted();
-      const peaks = extractWaveformPeaks(channels[0], 1, 96);
-      const right = extractWaveformPeaks(channels[1], 1, 96);
-      for (let i = 0; i < peaks.length; i++) peaks[i] = Math.max(peaks[i], right[i]);
-      setAudioResult(wav, audioBuffer.duration, peaks, seed);
-    }
+    },
+  });
+  signal.throwIfAborted();
+  setAudioResult(
+    audio.toBlob(),
+    audio.audio.length / audio.channels / audio.sampling_rate,
+    extractWaveformPeaks(audio.audio, audio.channels),
+    seed,
+  );
 
-    updateStage("song", {
-      status: "done",
-      progress: 1,
-      detail: "Ready to play",
-      elapsedMs: performance.now() - started,
+  updateStage("song", {
+    status: "done",
+    progress: 1,
+    detail: "Ready to play",
+    elapsedMs: performance.now() - started,
+  });
+}
+
+async function loadOnCpu<T>(
+  stage: "song" | "cover",
+  signal: AbortSignal,
+  load: (options: {
+    device_map: "cpu";
+    signal: AbortSignal;
+    progress_callback: (event: import("@huggingface/diffusers").LoadProgressEvent) => void;
+  }) => Promise<T>,
+) {
+  const components = new Map<string, number>();
+  const size = stage === "song" ? MODELS.composer.size : MODELS.coverDefault.size;
+  const total = parseFloat(size) * 1e9;
+  let loading = true;
+  try {
+    return await load({
+      device_map: "cpu", // Defer GPU uploads until this stage runs.
+      signal,
+      progress_callback(event) {
+        if (!loading || signal.aborted || event.phase !== "download") return;
+        if (event.loaded == null) return;
+        components.set(event.component ?? "weights", event.loaded);
+        const loaded = Array.from(components.values()).reduce((sum, n) => sum + n, 0);
+        updateStage(stage, {
+          progress: Math.min(0.99, loaded / total),
+          detail: `${formatBytes(loaded)} / ${size}`,
+        });
+      },
     });
   } finally {
-    await disposeAceStep();
+    // Ignore later cache reads during GPU uploads.
+    loading = false;
   }
+}
+
+async function prepareMusic(signal: AbortSignal): Promise<MusicPipeline> {
+  const { AceStepPipeline } = await import("@huggingface/diffusers");
+  const { id } = MODELS.composer;
+  signal.throwIfAborted();
+  const avail = await AceStepPipeline.checkAvailability(id);
+  signal.throwIfAborted();
+  if (!avail.ok) throw new Error(avail.reason || "Cannot load ACE-Step BF16.");
+  return loadOnCpu("song", signal, (options) => AceStepPipeline.from_pretrained(id, options));
 }
 
 async function prepareCover(signal: AbortSignal): Promise<CoverPipeline> {
@@ -598,22 +588,7 @@ async function prepareCover(signal: AbortSignal): Promise<CoverPipeline> {
   const avail = await Flux2KleinPipeline.checkAvailability(id);
   if (!avail.ok) throw new Error(avail.reason || "Cannot load Bonsai Image.");
   signal.throwIfAborted();
-  const components = new Map<string, number>();
-  const total = parseFloat(MODELS.coverDefault.size) * 1e9;
-  return Flux2KleinPipeline.from_pretrained(id, {
-    device_map: "cpu", // Populate the browser cache; defer GPU uploads to cover generation.
-    signal,
-    progress_callback(event) {
-      if (signal.aborted || state.activeStage === "cover" || event.phase !== "download") return;
-      if (event.loaded == null) return;
-      components.set(event.component ?? "weights", event.loaded);
-      const loaded = Array.from(components.values()).reduce((sum, n) => sum + n, 0);
-      updateStage("cover", {
-        progress: Math.min(0.99, loaded / total),
-        detail: `${formatBytes(loaded)} / ${MODELS.coverDefault.size}`,
-      });
-    },
-  });
+  return loadOnCpu("cover", signal, (options) => Flux2KleinPipeline.from_pretrained(id, options));
 }
 
 async function runCoverStage(
@@ -636,7 +611,7 @@ async function runCoverStage(
   });
 
   // Ensure LLM and ACE-Step are freed before loading the cover model
-  await Promise.all([disposeLlm(), disposeAceStep()]);
+  await disposeLlm();
 
   const { Flux2KleinPipeline, Generator } = await import("@huggingface/diffusers");
   if (!prepared) {
@@ -833,7 +808,7 @@ export async function startFullRun(
     running: true,
     hasStarted: true,
     activeStage: "readme",
-    stages: makeInitialStages(options.precision),
+    stages: makeInitialStages(),
     notice: null,
     repoInfo: null,
     lyricsDraft: null,
@@ -854,7 +829,7 @@ export async function startFullRun(
   if (prevCover) URL.revokeObjectURL(prevCover);
 
   let currentStage: StageId = "readme";
-  let musicDownload: ReturnType<typeof prepareMusic> | undefined;
+  let musicDownload: Promise<MusicPipeline | undefined> | undefined;
   let coverDownload: Promise<CoverPipeline | undefined> | undefined;
 
   try {
@@ -867,15 +842,7 @@ export async function startFullRun(
     updateState({ repoInfo });
     updateStage("readme", { status: "done", detail: repoInfo.fullName, progress: 1 });
 
-    const loadMusic = () =>
-      prepareMusic(options.precision, signal, (loaded, total) => {
-        if (signal.aborted) return;
-        updateStage("song", {
-          progress: loaded / total,
-          detail: `${formatBytes(loaded)} / ${composers[options.precision].size}`,
-        });
-      });
-    musicDownload = preload("song", signal, loadMusic);
+    musicDownload = preload("song", signal, () => prepareMusic(signal));
     if (variation) {
       const { source } = variation;
       currentStage = "cover";
@@ -912,14 +879,14 @@ export async function startFullRun(
     let music = await musicDownload;
     signal.throwIfAborted();
     musicDownload = undefined;
-    if (options.precision === "BF16" && !music) {
+    if (!music) {
       updateStage("song", { status: "running", label: "Loading BF16" });
-      music = await loadMusic();
+      music = await prepareMusic(signal);
     }
     try {
       await runComposerStage(song, options, signal, music);
     } finally {
-      await music?.dispose();
+      await music.dispose();
     }
     if (variation) return;
 

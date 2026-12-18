@@ -10,6 +10,6 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    exclude: ["@huggingface/diffusers", "@huggingface/transformers", "ai-music-js"],
+    exclude: ["@huggingface/diffusers", "@huggingface/transformers"],
   },
 });

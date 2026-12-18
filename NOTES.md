@@ -1,16 +1,10 @@
 # Implementation Notes (Pre-coding Verification)
 
-**Current composer:** INT4 is the default. INT8 uses `audioQuality: "high"`
-(7.79 GB). BF16 uses Diffusers.js `AceStepPipeline` (10.8 GB) with CPU
-placement during parallel downloads and model offload during inference.
-The default uses `ai-music-js@0.5.0` with `audioQuality: "standard"` and the direct
-XL Turbo path. The INT4 text encoder, condition encoder and diffusion transformer
-share a 5.42 GB download with the higher-precision support files and FP32 VAE.
-The 5.63 GB package manifest includes a 211 MB semantic detokenizer skipped
-by direct generation. The music preloader uses the pinned worker's OPFS and
-Cache Storage layout. Recheck both stores when upgrading ai-music-js.
-Tempo goes in the caption. The audio worker uses ONNX Runtime Web with WASM
-fallback for compatible stages. The three 60-second examples use BF16.
+**Current composer:** Diffusers.js `AceStepPipeline` runs ACE-Step XL Turbo
+BF16 (10.8 GB) with CPU placement during parallel downloads and model offload
+during inference. Tempo goes in the caption. The three 60-second examples,
+new songs and variations use BF16. Older library entries retain their original
+precision labels.
 
 Verified against the pinned packages installed in `node_modules`:
 - `@huggingface/diffusers@0.0.1-preview.2`

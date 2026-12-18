@@ -7,9 +7,9 @@ export const MODELS = {
     dtype: "q4f16" as const,
   },
   composer: {
-    id: "emb1ter/ACE-Step-v1.5-XL-Turbo-ONNX-WebGPU",
-    label: "ACE-Step 1.5 XL Turbo",
-    size: "5.42 GB",
+    id: "ACE-Music/acestep-v15-xl-turbo-diffusers",
+    label: "ACE-Step 1.5 XL Turbo BF16",
+    size: "10.8 GB",
     license: "MIT",
   },
   coverDefault: {
@@ -20,32 +20,16 @@ export const MODELS = {
   },
 } as const;
 
-export const composers = {
-  INT4: { ...MODELS.composer, precision: "4-bit", quality: "standard" },
-  INT8: { ...MODELS.composer, precision: "8-bit", size: "7.79 GB", quality: "high" },
-  BF16: {
+export const downloadPlan = [
+  { ...MODELS.lfm3, stage: "lyrics", purpose: "Writes lyrics from the README" },
+  {
     ...MODELS.composer,
-    id: "ACE-Music/acestep-v15-xl-turbo-diffusers",
-    precision: "BF16",
-    size: "10.8 GB",
+    stage: "song",
+    purpose: "Composes music and vocals",
   },
-} as const;
-export type Precision = keyof typeof composers;
-
-export const downloadPlan = (precision: Precision) =>
-  [
-    { ...MODELS.lfm3, stage: "lyrics", purpose: "Writes lyrics from the README" },
-    {
-      ...composers[precision],
-      stage: "song",
-      purpose: `Composes music and vocals · ${composers[precision].precision}`,
-    },
-    { ...MODELS.coverDefault, stage: "cover", purpose: "Creates the album cover" },
-  ] as const;
-export const downloadGB = (precision: Precision) =>
-  downloadPlan(precision)
-    .reduce((sum, row) => sum + parseFloat(row.size), 0)
-    .toFixed(1);
+  { ...MODELS.coverDefault, stage: "cover", purpose: "Creates the album cover" },
+] as const;
+export const downloadGB = downloadPlan.reduce((sum, row) => sum + parseFloat(row.size), 0).toFixed(1);
 
 export const PRESET_REPOS = [
   "huggingface/transformers.js",

@@ -14,8 +14,6 @@ import {
 import { Button, Chip, Footer, Input, Notice, StageList, StageRow } from "@webai-demos/ui";
 import {
   GENRES,
-  composers,
-  type Precision,
   downloadGB,
   MODELS,
   PRESET_REPOS,
@@ -94,7 +92,6 @@ export function App() {
   const [genre, setGenre] = useState<GenreOption>(initial.genre);
   const [vocalLanguage, setVocalLanguage] = useState(initial.vocalLanguage);
   const [lengthSeconds, setLengthSeconds] = useState<SongLength>(initial.lengthSeconds);
-  const [precision, setPrecision] = useState<Precision>("INT4");
   const lyricist = MODELS.lfm3;
 
   const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
@@ -121,7 +118,6 @@ export function App() {
       genre,
       vocalLanguage,
       lengthSeconds,
-      precision,
     });
   };
 
@@ -273,21 +269,6 @@ export function App() {
                   </div>
                 </div>
 
-                <div className={styles.precision}>
-                  <span className={styles.fieldLabel}>ACE-Step model</span>
-                  <div className={styles.chipRow} role="group" aria-label="ACE-Step model">
-                    {(Object.keys(composers) as Precision[]).map((key) => (
-                      <Chip
-                        key={key}
-                        selected={precision === key}
-                        disabled={snap.running}
-                        onClick={() => setPrecision(key)}
-                      >
-                        {composers[key].precision}
-                      </Chip>
-                    ))}
-                  </div>
-                </div>
                 <div className={styles.ctaGroup}>
                   <Button
                     type="submit"
@@ -305,7 +286,7 @@ export function App() {
                       <LockKeyhole size={14} /> Runs in your browser
                     </span>
                     <span>
-                      <Download size={14} /> First download: ~{downloadGB(precision)} GB
+                      <Download size={14} /> First download: ~{downloadGB} GB
                     </span>
                     <a href="#examples">
                       <Headphones size={15} /> Library
@@ -333,7 +314,7 @@ export function App() {
                       }
                     />
                   </StageList>
-                  <DownloadNotice stages={snap.stages} precision={precision} />
+                  <DownloadNotice stages={snap.stages} />
                   {(snap.lyricsDraft || snap.song) && (
                     <LyricsPanel
                       streaming={snap.activeStage === "lyrics"}
@@ -370,7 +351,7 @@ export function App() {
               </Notice>
             )}
 
-            {!snap.running && <DownloadNotice precision={precision} />}
+            {!snap.running && <DownloadNotice />}
           </div>
         </main>
 
@@ -378,10 +359,9 @@ export function App() {
           links={[
             { label: "Transformers.js", href: "https://github.com/huggingface/transformers.js" },
             { label: "Diffusers.js", href: "https://github.com/huggingface/diffusers.js" },
-            { label: "ai-music-js", href: "https://github.com/Emb1ter/ai-music-js" },
           ]}
         >
-          WebGPU models: {lyricist.label} ({lyricist.license}), ACE-Step 1.5 XL Turbo {precision} (MIT),
+          WebGPU models: {lyricist.label} ({lyricist.license}), {MODELS.composer.label} (MIT),
           Bonsai Image (Apache 2.0).
         </Footer>
       </div>
@@ -397,7 +377,6 @@ export function App() {
         <TrackDialog
           key={library.current.id}
           track={library.current}
-          precision={precision}
           busy={snap.running}
           playing={library.playing}
           onToggle={() => library.setPlaying(!library.playing)}
@@ -411,7 +390,7 @@ export function App() {
             setVocalLanguage(source.options.vocalLanguage);
             setLengthSeconds(source.options.lengthSeconds);
             page.current?.scrollTo(0, 0);
-            void startFullRun({ ...source.options, precision }, { source, rewrite });
+            void startFullRun(source.options, { source, rewrite });
           }}
         />
       )}

@@ -8,7 +8,8 @@ export interface Track {
   created: number;
   song: SongSpec;
   repo: RepoInfo;
-  options: RunOptions;
+  // Older IndexedDB tracks may be quantized or predate precision metadata.
+  options: RunOptions & { precision?: "BF16" | "INT4" | "INT8" };
   audio: Blob | string;
   cover: Blob | string | null;
   duration: number;
@@ -116,7 +117,7 @@ export function useLibrary(snap: StoreSnapshot) {
       id: sameAudio ? previous.id : crypto.randomUUID(),
       created: sameAudio ? previous.created : Date.now(),
       repo: repoInfo,
-      options: lastOptions,
+      options: { ...lastOptions, precision: "BF16" },
       audio: audioBlob,
       cover: coverBlob,
       song,

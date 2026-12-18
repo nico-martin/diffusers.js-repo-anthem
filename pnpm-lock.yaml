@@ -17,9 +17,6 @@ importers:
       '@webai-demos/ui':
         specifier: workspace:*
         version: link:packages/ui
-      ai-music-js:
-        specifier: 0.5.0
-        version: 0.5.0
       lucide-react:
         specifier: ^0.511.0
         version: 0.511.0(react@19.3.1)
@@ -716,10 +713,6 @@ packages:
   adm-zip@0.6.1:
     resolution: {integrity: sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ==}
     engines: {node: '>=14.0'}
-
-  ai-music-js@0.5.0:
-    resolution: {integrity: sha512-dzkiWEUKsnngRXNaWGtHml23sBKGq0q1j3GlqA7qqJL03+vzvu7Zpkt4HmE8JHFj5AV/eaqEUzRWZh5c4oy5+g==}
-    engines: {node: '>=22.13.0'}
 
   baseline-browser-mapping@2.11.44:
     resolution: {integrity: sha512-PLpJYAY52EQ4M5wQLvf3P4xUN5YkMKgvSj4blxNwUphH7AqgHzXSscLg1xGVHJp0Q7bWAONvTQ8NjUo3R5ERIw==}
@@ -1512,8 +1505,6 @@ snapshots:
       - supports-color
 
   adm-zip@0.6.1: {}
-
-  ai-music-js@0.5.0: {}
 
   baseline-browser-mapping@2.11.44: {}
 

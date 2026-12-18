@@ -104,7 +104,7 @@ export function UiShowcase({ onBack }: { onBack: () => void }) {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>ProgressBar</h2>
           <div className={styles.col}>
-            <ProgressBar value={0.18} label="1.0 / 5.42 GB" />
+            <ProgressBar value={0.18} label={`1.9 / ${MODELS.composer.size}`} />
             <ProgressBar value={0.62} label="Step 5 of 8" />
             <ProgressBar value={null} label="Warming up the GPU" />
           </div>

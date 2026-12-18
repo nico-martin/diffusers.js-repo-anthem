@@ -1,5 +1,5 @@
 import type { StageStatus } from "@webai-demos/ui";
-import type { GenreOption, Precision, SongLength } from "./constants";
+import type { GenreOption, SongLength } from "./constants";
 
 export interface RepoInfo {
   owner: string;
@@ -45,7 +45,6 @@ export interface StageRecord {
 }
 
 export interface RunOptions {
-  precision: Precision;
   repoInput: string;
   genre: GenreOption;
   vocalLanguage: string;
